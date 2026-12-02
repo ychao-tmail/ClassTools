@@ -3,6 +3,7 @@ import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/aut
 import {
   ArrowLeft,
   CircleHelp,
+  ExternalLink,
   LogIn,
   LogOut,
   Maximize2,
@@ -285,21 +286,57 @@ export default function App() {
     return guestHistory;
   }, [activeClassroom, cloudRecords, guestHistory]);
 
+  const isInIframe = useMemo(() => {
+    try {
+      return typeof window !== 'undefined' && window.self !== window.top;
+    } catch {
+      return true;
+    }
+  }, []);
+
   // Auth actions
   const handleSignIn = useCallback(async () => {
+    // Trigger popup immediately during synchronous user gesture before React state updates
+    const popupPromise = signInWithPopup(auth, googleProvider);
     setAuthError('');
     setAuthLoading(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      await popupPromise;
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '登入失敗';
-      if (!msg.includes('popup-closed-by-user')) {
-        setAuthError('Google 登入未完成，請確認瀏覽器未封鎖彈出視窗後再試一次。');
+      const authErr = err as { code?: string; message?: string };
+      const code = authErr?.code || '';
+      console.error('Google sign-in error:', code, err);
+
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        return;
+      }
+
+      if (code === 'auth/popup-blocked') {
+        setAuthError(
+          isInIframe
+            ? '目前預覽視窗內的登入彈窗被瀏覽器封鎖（auth/popup-blocked），請點選「在新分頁開啟並登入」，或在網址列右側允許彈出式視窗。'
+            : '瀏覽器封鎖了 Google 登入彈出視窗（auth/popup-blocked），請在瀏覽器網址列允許彈出式視窗後再試一次。'
+        );
+      } else if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : '';
+        setAuthError(
+          `目前網域（${host}）尚未加入 Firebase 授權網域（auth/unauthorized-domain），請至 Firebase Console 的 Authentication > Settings > Authorized domains 新增此網域。`
+        );
+      } else if (code === 'auth/operation-not-allowed') {
+        setAuthError(
+          'Firebase 專案尚未啟用 Google 登入提供者（auth/operation-not-allowed），請至 Firebase Console > Authentication > Sign-in method 開啟 Google。'
+        );
+      } else if (code === 'auth/network-request-failed') {
+        setAuthError('網路連線失敗（auth/network-request-failed），請檢查網路連線後重試。');
+      } else {
+        setAuthError(
+          `Google 登入未能完成（${code || authErr?.message || 'unknown'}）。建議點選「在新分頁開啟並登入」再試一次。`
+        );
       }
     } finally {
       setAuthLoading(false);
     }
-  }, []);
+  }, [isInIframe]);
 
   const handleSignOut = useCallback(async () => {
     if (isDrawing) return;
@@ -746,19 +783,32 @@ export default function App() {
       {/* Main Content */}
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
         {(authError || cloudError) && (
-          <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
-            <span>{authError || cloudError}</span>
-            <button
-              type="button"
-              onClick={() => {
-                setAuthError('');
-                setCloudError('');
-              }}
-              className="rounded-md p-1 hover:bg-rose-100"
-              aria-label="關閉錯誤訊息"
-            >
-              <X className="h-4 w-4" />
-            </button>
+          <div className="mb-5 flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 sm:flex-row sm:items-center sm:justify-between">
+            <span className="leading-relaxed">{authError || cloudError}</span>
+            <div className="flex items-center gap-2 shrink-0">
+              {authError && typeof window !== 'undefined' && (
+                <a
+                  href={window.location.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span>在新分頁開啟並登入</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthError('');
+                  setCloudError('');
+                }}
+                className="rounded-md p-1.5 hover:bg-rose-100"
+                aria-label="關閉錯誤訊息"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         )}
 
