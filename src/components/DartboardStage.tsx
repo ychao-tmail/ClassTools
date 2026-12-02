@@ -105,7 +105,7 @@ export function DartboardStage({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animRef = useRef<number | null>(null);
   const lastTriggerRef = useRef<number>(0);
-  const [canvasSize, setCanvasSize] = useState<number>(460);
+  const [canvasSize, setCanvasSize] = useState<number>(580);
 
   // Persistent dart position after landing
   const landedDartRef = useRef<{ x: number; y: number; seat: number } | null>(null);
@@ -116,15 +116,20 @@ export function DartboardStage({
 
     const updateSize = () => {
       const width = el.clientWidth;
-      const height = el.clientHeight;
-      const size = Math.max(280, Math.min(width - 16, height > 240 ? height - 16 : 500, 500));
+      const maxViewportBound =
+        typeof window !== 'undefined' ? Math.max(480, Math.round(window.innerHeight * 0.72)) : 680;
+      const size = Math.max(300, Math.min(width - 8, maxViewportBound, 680));
       setCanvasSize(size);
     };
 
     updateSize();
     const observer = new ResizeObserver(updateSize);
     observer.observe(el);
-    return () => observer.disconnect();
+    window.addEventListener('resize', updateSize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateSize);
+    };
   }, []);
 
   const cx = canvasSize / 2;
@@ -304,7 +309,7 @@ export function DartboardStage({
         // Sector number
         const ringThickness = s.rOuter - s.rInner;
         const arcLength = ((s.rInner + s.rOuter) / 2) * (s.endAngle - s.startAngle);
-        const fontSize = Math.max(10, Math.min(20, Math.min(ringThickness * 0.48, arcLength * 0.56)));
+        const fontSize = Math.max(12, Math.min(24, Math.min(ringThickness * 0.48, arcLength * 0.56)));
 
         ctx.save();
         ctx.font = `700 ${Math.round(fontSize)}px "Outfit", "Noto Sans TC", sans-serif`;
@@ -546,7 +551,7 @@ export function DartboardStage({
     <div className="flex flex-col items-center justify-center gap-5 w-full">
       <div
         ref={containerRef}
-        className="relative flex w-full items-center justify-center min-h-[340px] sm:min-h-[440px]"
+        className="relative flex w-full items-center justify-center min-h-[340px] sm:min-h-[520px]"
       >
         <canvas
           ref={canvasRef}

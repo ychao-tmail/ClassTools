@@ -255,10 +255,10 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-sky-100 text-slate-900 flex flex-col">
       {/* Top Bar Contract: 1-row, 3 zones */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 border-b border-sky-200 bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
           {/* Zone 1: Single-line Brand Wordmark */}
           <a
             href="#section-stage"
@@ -334,23 +334,23 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <div
           className={`grid gap-6 items-start ${
-            projectorMode ? 'grid-cols-1 max-w-4xl mx-auto' : 'grid-cols-1 lg:grid-cols-12'
+            projectorMode ? 'grid-cols-1 max-w-5xl mx-auto' : 'grid-cols-1 lg:grid-cols-12'
           }`}
         >
           {/* Left / Interactive Stage */}
           <section
             id="section-stage"
-            className={`relative flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 overflow-hidden ${
+            className={`relative flex flex-col gap-5 rounded-2xl border border-sky-200 bg-white p-4 sm:p-6 overflow-hidden ${
               projectorMode ? 'w-full' : 'lg:col-span-7 xl:col-span-8'
             }`}
           >
             <ConfettiCanvas triggerKey={confettiKey} />
 
             {/* Workspace Toolbar */}
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-sky-100 pb-4">
               {/* Mode Segmented Control */}
               <div
                 className="inline-flex items-center gap-1 rounded-xl bg-slate-100 p-1"
@@ -448,7 +448,7 @@ export default function App() {
             )}
 
             {/* Main Animated Stage */}
-            <div className="relative z-10 flex flex-col items-center justify-center py-2">
+            <div className="relative z-10 flex flex-col items-center justify-center rounded-2xl bg-sky-50/75 px-2 py-4 sm:px-4 sm:py-5">
               {mode === 'wheel' ? (
                 <SpinWheelStage
                   pool={availablePool}
@@ -514,8 +514,8 @@ export default function App() {
       </main>
 
       {/* Quiet Minimal Footer */}
-      <footer className="border-t border-slate-200 bg-white py-4">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:px-6 lg:px-8">
+      <footer className="border-t border-sky-200 bg-white py-4">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:px-6 lg:px-8">
           <span>課堂座號抽籤器 · 自動儲存班級設定於本機瀏覽器</span>
           <button
             type="button"

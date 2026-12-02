@@ -61,7 +61,7 @@ export function SetupPanel({
   };
 
   return (
-    <aside className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-6">
+    <aside className="flex flex-col gap-6 rounded-2xl border border-sky-200 bg-white p-6">
       {/* Section 1: Seat Range */}
       <section id="section-settings" className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between gap-2">

@@ -52,24 +52,29 @@ export function SpinWheelStage({
   const flapperAngleRef = useRef<number>(0);
   const animRef = useRef<number | null>(null);
   const lastProcessedTriggerRef = useRef<number>(0);
-  const [canvasSize, setCanvasSize] = useState<number>(460);
+  const [canvasSize, setCanvasSize] = useState<number>(580);
 
-  // Measure container responsively
+  // Measure container responsively for a larger classroom-visible wheel
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
     const updateSize = () => {
       const width = el.clientWidth;
-      const height = el.clientHeight;
-      const size = Math.max(280, Math.min(width - 16, height > 240 ? height - 16 : 500, 500));
+      const maxViewportBound =
+        typeof window !== 'undefined' ? Math.max(480, Math.round(window.innerHeight * 0.72)) : 680;
+      const size = Math.max(300, Math.min(width - 8, maxViewportBound, 680));
       setCanvasSize(size);
     };
 
     updateSize();
     const observer = new ResizeObserver(updateSize);
     observer.observe(el);
-    return () => observer.disconnect();
+    window.addEventListener('resize', updateSize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateSize);
+    };
   }, []);
 
   const drawWheel = useCallback(
@@ -168,11 +173,11 @@ export function SpinWheelStage({
         ctx.rotate(midAngle);
 
         const labelRadius = n > 32 ? wheelRadius * 0.78 : wheelRadius * 0.72;
-        let fontSize = 22;
-        if (n > 50) fontSize = 11;
-        else if (n > 36) fontSize = 13;
-        else if (n > 24) fontSize = 16;
-        else if (n > 14) fontSize = 19;
+        let fontSize = 26;
+        if (n > 50) fontSize = 14;
+        else if (n > 36) fontSize = 16;
+        else if (n > 24) fontSize = 19;
+        else if (n > 14) fontSize = 22;
 
         ctx.font = `700 ${fontSize}px "Outfit", "Noto Sans TC", sans-serif`;
         ctx.textAlign = 'center';
@@ -364,7 +369,7 @@ export function SpinWheelStage({
     <div className="flex flex-col items-center justify-center gap-5 w-full">
       <div
         ref={containerRef}
-        className="relative flex w-full items-center justify-center min-h-[340px] sm:min-h-[440px]"
+        className="relative flex w-full items-center justify-center min-h-[340px] sm:min-h-[520px]"
       >
         <canvas
           ref={canvasRef}
