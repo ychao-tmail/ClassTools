@@ -1,0 +1,186 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated teacher profile storing personal account metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the teacher."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Teacher display name from Google account."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Verified Google account email address."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Profile avatar URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account profile creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last profile update server timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "photoURL", "createdAt", "updatedAt"]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "A teacher's class configuration and current draw round state.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the teacher who owns this classroom."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name of the class (e.g. 703 班)."
+        },
+        "minSeat": {
+          "type": "integer",
+          "description": "Starting seat number (1 to 999)."
+        },
+        "maxSeat": {
+          "type": "integer",
+          "description": "Ending seat number (minSeat to minSeat + 119)."
+        },
+        "excludedSeats": {
+          "type": "array",
+          "description": "Permanently excluded or vacant seat numbers."
+        },
+        "absentSeats": {
+          "type": "array",
+          "description": "Temporarily absent seat numbers for the current session."
+        },
+        "drawnSeats": {
+          "type": "array",
+          "description": "Seat numbers already drawn in the current non-repeating round."
+        },
+        "defaultMode": {
+          "type": "string",
+          "enum": ["wheel", "dart"],
+          "maxLength": 10,
+          "description": "Preferred animation mode for this class."
+        },
+        "noRepeat": {
+          "type": "boolean",
+          "description": "Whether drawn seats are excluded until round reset."
+        },
+        "totalDrawsCount": {
+          "type": "integer",
+          "description": "Cumulative count of draws performed in this classroom."
+        },
+        "lastDrawnSeat": {
+          "type": "integer",
+          "description": "Most recently drawn seat number (0 if none)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Classroom creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last classroom update server timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "minSeat",
+        "maxSeat",
+        "excludedSeats",
+        "absentSeats",
+        "drawnSeats",
+        "defaultMode",
+        "noRepeat",
+        "totalDrawsCount",
+        "lastDrawnSeat",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DrawRecord": {
+      "title": "DrawRecord",
+      "description": "Immutable log entry of a single seat draw performed by a teacher.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the teacher who triggered the draw."
+        },
+        "classroomId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the classroom where the draw occurred."
+        },
+        "classroomName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Snapshot of classroom name at the time of draw."
+        },
+        "seatNumber": {
+          "type": "integer",
+          "description": "Drawn seat number."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["wheel", "dart"],
+          "maxLength": 10,
+          "description": "Animation mode used for the draw."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the draw."
+        }
+      },
+      "required": ["ownerId", "classroomId", "classroomName", "seatNumber", "mode", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user profile document isolated to the authenticated owner."
+    },
+    "/users/{userId}/classrooms/{classroomId}": {
+      "schema": {
+        "$ref": "#/entities/Classroom"
+      },
+      "description": "Teacher-owned classroom configuration and round state."
+    },
+    "/users/{userId}/drawRecords/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/DrawRecord"
+      },
+      "description": "Teacher's personal usage and draw history records."
+    }
+  }
+}
