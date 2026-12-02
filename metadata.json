@@ -1,0 +1,6 @@
+{
+  "name": "課堂座號抽籤器",
+  "description": "專為老師設計的課堂座號抽籤工具，支援設定座號範圍、排除缺席號碼，並提供幸運轉盤與射飛鏢等熱鬧抽籤模式。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
